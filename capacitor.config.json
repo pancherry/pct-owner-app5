@@ -1,0 +1,6 @@
+{
+  "appId": "com.universal.myapp",
+  "appName": "PCT Owner App",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

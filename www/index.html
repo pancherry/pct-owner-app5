@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PCT Owner App v3 (Responsive)</title>
+<meta name="theme-color" content="#0d9488">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root {
+    --bg: #f4f7f6;
+    --card: #ffffff;
+    --line: #e2e8e6;
+    --primary: #0d9488;
+    --primary-hover: #0f766e;
+    --primary-soft: #f0fdfa;
+    --primary-soft-border: #ccfbf1;
+    --success: #059669;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --text: #0f172a;
+    --muted: #64748b;
+    --input-bg: #f8faf9;
+    --header-btn-bg: #f1f5f4;
+    --header-btn-text: #334155;
+    --slot-active: #ecfdf5;
+    --slot-active-text: #065f46;
+    --slot-active-border: #a7f3d0;
+    --slot-unused: #fdf2f8;
+    --slot-unused-text: #9d174d;
+    --slot-unused-border: #fbcfe8;
+    --slot-paused: #fffbeb;
+    --slot-paused-text: #92400e;
+    --slot-paused-border: #fde68a;
+  }
+
+  /* Night Mode (when body does NOT have day-mode) */
+  body:not(.day-mode) {
+    --bg: #0b1215;
+    --card: #111c20;
+    --line: #1e2f35;
+    --primary: #14b8a6;
+    --primary-hover: #2dd4bf;
+    --primary-soft: rgba(20, 184, 166, 0.12);
+    --primary-soft-border: rgba(20, 184, 166, 0.28);
+    --success: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --input-bg: #0b1215;
+    --header-btn-bg: #18272c;
+    --header-btn-text: #e2e8f0;
+    --slot-active: rgba(16, 185, 129, 0.14);
+    --slot-active-text: #6ee7b7;
+    --slot-active-border: rgba(16, 185, 129, 0.3);
+    --slot-unused: rgba(236, 72, 153, 0.14);
+    --slot-unused-text: #f9a8d4;
+    --slot-unused-border: rgba(236, 72, 153, 0.3);
+    --slot-paused: rgba(245, 158, 11, 0.14);
+    --slot-paused-text: #fcd34d;
+    --slot-paused-border: rgba(245, 158, 11, 0.3);
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Pyidaungsu", "Noto Sans Myanmar", "Padauk", system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    transition: background-color 0.2s ease, color 0.2s ease;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .hidden { display: none !important; }
+
+  /* Layout Shell */
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+  }
+
+  /* Sidebar (Desktop >= 1024px) */
+  .sidebar {
+    display: none;
+    background: var(--card);
+    border-right: 1px solid var(--line);
+    width: 260px;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    flex-direction: column;
+  }
+
+  .sidebar-brand {
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .brand-sub { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--primary); }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sidebar-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    padding: 0 10px 6px;
+  }
+
+  .sidebar-nav button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+  }
+  .sidebar-nav button:hover {
+    background: var(--input-bg);
+    color: var(--text);
+  }
+  .sidebar-nav button.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary-soft-border);
+  }
+
+  .sidebar-footer {
+    padding: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .mode-box {
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-soft-border);
+  }
+  .mode-box-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+  }
+  .mode-box-val {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Main Content Area */
+  .content-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    transition: padding-left 0.2s ease;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--card);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mobile-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .header-kicker {
+    display: none;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .h-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px 16px 96px;
+    transition: padding 0.2s ease;
+  }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+  .stat-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+  }
+  .stat-val {
+    font-size: 24px;
+    font-weight: 800;
+    margin-top: 4px;
+    color: var(--text);
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .card-header {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+    margin-bottom: 2px;
+  }
+  .card h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Grids inside tabs */
+  .two-col-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .notes-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .form-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .form-2col-stack {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  /* Form Elements */
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 12px 0 5px;
+    font-weight: 600;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  input:disabled, select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  textarea { min-height: 120px; resize: vertical; line-height: 1.6; }
+
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: 1; }
+  .pwd-wrap { display: flex; gap: 6px; align-items: center; }
+  .pwd-wrap input { flex: 1; }
+  .eye-inline {
+    background: var(--header-btn-bg);
+    color: var(--header-btn-text);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto !important;
+  }
+  .chk {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    margin: 0;
+    padding: 10px 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .chk input { width: 16px; height: 16px; accent-color: var(--primary); margin: 0; }
+
+  /* Buttons */
+  .icon-btn {
+    background: var(--header-btn-bg);
+    color: var(--header-btn-text);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+  }
+  .icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .icon-btn.active-mask { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+  .icon-btn.lock-btn { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+  body:not(.day-mode) .icon-btn.lock-btn {
+    background: rgba(239, 68, 68, 0.14);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--primary);
+    margin-top: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 0.15s ease;
+  }
+  .btn:hover { background: var(--primary-hover); }
+
+  .btn-sm {
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    color: #fff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .btn-blue { background: #0284c7; }
+  .btn-red { background: #dc2626; }
+  .btn-warn { background: #f59e0b; color: #0f172a; }
+  .btn-gray {
+    background: var(--header-btn-bg);
+    color: var(--header-btn-text);
+    border-color: var(--line);
+  }
+  .btn-green { background: var(--primary); }
+
+  /* Output Box */
+  .key-output-box {
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-soft-border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  /* Badges & Slots */
+  .badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .b-active { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+  body:not(.day-mode) .b-active { background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
+  .b-paused { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+  body:not(.day-mode) .b-paused { background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.3); }
+
+  .slot-box {
+    margin-top: 8px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid transparent;
+  }
+  .s-active { background: var(--slot-active); color: var(--slot-active-text); border-color: var(--slot-active-border); }
+  .s-unused { background: var(--slot-unused); color: var(--slot-unused-text); border-color: var(--slot-unused-border); }
+  .s-paused { background: var(--slot-paused); color: var(--slot-paused-text); border-color: var(--slot-paused-border); }
+
+  /* Tabs */
+  .tab { display: none; }
+  .tab.active { display: block; }
+
+  /* Registry Table (Desktop) vs Cards (Mobile) */
+  .desktop-table-wrap { display: none; }
+  .mobile-cards-wrap { display: block; }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .data-table th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    background: var(--input-bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .data-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tbody tr:hover { background: var(--input-bg); }
+
+  /* Note Item */
+  .note-item {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .note-title { font-weight: 700; color: var(--text); font-size: 15px; margin-bottom: 6px; }
+  .note-body { font-size: 13px; white-space: pre-wrap; line-height: 1.65; color: var(--muted); flex: 1; }
+  .note-meta { font-size: 11px; color: var(--muted); margin-top: 12px; }
+
+  /* Mobile Bottom Nav */
+  nav.mobile-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    display: flex;
+    z-index: 30;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  }
+  nav.mobile-nav button {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 8px 4px;
+    border-radius: 10px;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-weight: 600;
+  }
+  nav.mobile-nav button.active {
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  /* Icons */
+  svg.ic { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  svg.ic-sm { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0d9488;
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    display: none;
+    z-index: 120;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Lock Overlay */
+  #lockOverlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 100;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .lock-card {
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    margin: 0 auto;
+    padding: 28px 22px;
+  }
+  .lock-icon-box {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: #fef2f2;
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+  }
+
+  .fab-add {
+    position: fixed;
+    right: 20px;
+    bottom: 84px;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    box-shadow: 0 6px 18px rgba(13, 148, 136, 0.4);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 25;
+  }
+  .divider { border-top: 1px solid var(--line); margin: 16px 0; }
+
+  /* Tablet >= 640px */
+  @media (min-width: 640px) {
+    .form-2col-stack { grid-template-columns: 1fr 1fr; }
+    .notes-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Desktop >= 1024px */
+  @media (min-width: 1024px) {
+    .sidebar { display: flex; }
+    .content-wrap { padding-left: 260px; }
+    .mobile-logo { display: none; }
+    .header-kicker { display: block; }
+    header { padding: 14px 32px; }
+    header h1 { font-size: 18px; }
+    main { padding: 24px 32px 48px; }
+    .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .two-col-grid { grid-template-columns: 1.4fr 1fr; gap: 20px; }
+    .desktop-table-wrap { display: block; }
+    .mobile-cards-wrap { display: none; }
+    nav.mobile-nav { display: none; }
+    .fab-add { bottom: 28px; right: 28px; }
+    .toast { top: 20px; left: auto; right: 24px; transform: none; border-radius: 12px; }
+  }
+</style>
+</head>
+<body class="day-mode">
+
+<div id="toast" class="toast"></div>
+
+<div class="app-shell">
+  <!-- DESKTOP LEFT SIDEBAR (Auto shows >= 1024px) -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">PCT Owner</div>
+        <div class="brand-sub">License Suite v3</div>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="sidebar-kicker">Workspace</div>
+      <button data-tab="create" class="active" onclick="switchTab('create')">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        <span>Key ထုတ်ရန်</span>
+      </button>
+      <button data-tab="list" onclick="switchTab('list')">
+        <svg class="ic" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>စာရင်း (Registry)</span>
+      </button>
+      <button data-tab="config" onclick="switchTab('config')">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Server Config</span>
+      </button>
+      <button data-tab="note" onclick="switchTab('note')">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <span>မှတ်စုများ (Note)</span>
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="mode-box">
+        <div class="mode-box-label">Active Mode</div>
+        <div class="mode-box-val" id="sidebarModeLabel">local_only</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT WRAPPER -->
+  <div class="content-wrap">
+    <header>
+      <div class="header-left">
+        <div class="mobile-logo">
+          <svg class="ic-sm" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        </div>
+        <div>
+          <div class="header-kicker">Dashboard</div>
+          <h1 id="headerPageTitle">PCT Owner v3</h1>
+        </div>
+      </div>
+      <div class="h-actions">
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Day / Night Mode"></button>
+        <button class="icon-btn" id="maskBtn" onclick="toggleMask()" title="ဖုံး/ဖော် (Show / Hide)"></button>
+        <button class="icon-btn" onclick="syncCloud()" title="Sync">
+          <svg class="ic" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+        <button class="icon-btn lock-btn" onclick="openLock()" title="App တစ်ခုလုံး လော့ခ်ချရန်">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- KPI STATS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-kicker">Total Keys</div>
+          <div class="stat-val tabular-nums" id="statTotalKeys">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-kicker">Active Keys</div>
+          <div class="stat-val tabular-nums" id="statActiveKeys" style="color: var(--success);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-kicker">Registered Apps</div>
+          <div class="stat-val tabular-nums" id="statTotalApps">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-kicker">Saved Notes</div>
+          <div class="stat-val tabular-nums" id="statTotalNotes">0</div>
+        </div>
+      </div>
+
+      <!-- TAB 1: CREATE KEY -->
+      <section id="tab-create" class="tab active">
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-kicker">Generator</div>
+                <h2>
+                  <svg class="ic" style="color: var(--primary);" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                  Key ထုတ်လုပ်ရန်
+                </h2>
+              </div>
+            </div>
+
+            <label>App ရွေးရန်</label>
+            <div class="row">
+              <select id="appSelect" style="flex:3"></select>
+              <button class="btn-sm btn-red" style="flex:0 0 auto; padding:10px 14px;" onclick="deleteApp()" title="App အမည် ဖျက်ရန်">
+                <svg class="ic-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                ဖျက်
+              </button>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <input id="newAppInput" placeholder="App အမည်အသစ် ထည့်ပါ..." style="flex:3">
+              <button class="btn-sm btn-gray" style="flex:0 0 auto; padding:10px 14px;" onclick="saveApp()">
+                <svg class="ic-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                သိမ်းရန်
+              </button>
+            </div>
+
+            <div class="form-2col-stack" style="margin-top:4px">
+              <div>
+                <label>သက်တမ်း (မှ)</label>
+                <input type="date" id="startDate">
+              </div>
+              <div>
+                <label>သက်တမ်း (ထိ)</label>
+                <input type="date" id="endDate">
+              </div>
+            </div>
+
+            <div class="form-2col-stack" style="margin-top:12px">
+              <label class="chk"><input type="checkbox" id="lifetimeChk" onchange="toggleLT()"> Life Time (အမြဲတမ်း)</label>
+              <label class="chk"><input type="checkbox" id="unlimChk" onchange="toggleUnlim()"> Unlimited (အကန့်အသတ်မဲ့)</label>
+            </div>
+
+            <div class="form-2col" style="margin-top:4px">
+              <div><label>PC အရေအတွက်</label><input type="number" id="pcCount" value="2" min="0" class="tabular-nums"></div>
+              <div><label>Phone အရေအတွက်</label><input type="number" id="phoneCount" value="1" min="0" class="tabular-nums"></div>
+            </div>
+
+            <label>Offline Grace (အင်တာနက်မဲ့ အသုံးပြုခွင့်)</label>
+            <select id="graceSelect">
+              <option value="72">Standard (72 နာရီ / 3 ရက်)</option>
+              <option value="336">Rural Plan (336 နာရီ / 14 ရက်)</option>
+              <option value="720">Long Offline (720 နာရီ / 30 ရက်)</option>
+              <option value="2160">Extended Offline (2160 နာရီ / 90 ရက်)</option>
+              <option value="87600">Full Validity (သက်တမ်းကုန်အထိ)</option>
+            </select>
+
+            <div class="form-2col-stack" style="margin-top:4px">
+              <div>
+                <label>သုံးစွဲသူ Gmail</label>
+                <input type="email" id="userGmail" placeholder="example@gmail.com">
+              </div>
+              <div>
+                <label>Device ID (ထည့်လိုပါက)</label>
+                <input id="deviceUid" placeholder="PC / Phone ID...">
+              </div>
+            </div>
+
+            <button class="btn" onclick="generateKey()">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+              Key ထုတ်မည်
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-kicker">Output</div>
+                <h2>ထုတ်ပြီး Key (18 လုံး)</h2>
+              </div>
+            </div>
+            <div class="key-output-box">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--primary);margin-bottom:8px;">Generated License Key</div>
+              <input id="generatedKey" readonly class="font-mono tabular-nums" style="color:var(--primary);font-weight:700;text-align:center;font-size:15px;background:var(--card);" placeholder="— — — — — —">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <button class="btn-sm btn-blue" style="width:100%;padding:11px;" onclick="copyLastKey()">
+                <svg class="ic-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy Key & Gmail
+              </button>
+              <button class="btn-sm btn-green" style="width:100%;padding:11px;" onclick="exportLastPctlic()">
+                <svg class="ic-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                .pctlic Cert ဖိုင် ထုတ်မည်
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: REGISTRY -->
+      <section id="tab-list" class="tab">
+        <div class="card" style="padding:14px;">
+          <div class="row">
+            <input id="searchInput" placeholder="Gmail / Key / App ရှာရန်..." oninput="renderList()" style="flex:4">
+            <button class="btn-sm btn-green" style="flex:0 0 auto; padding:10px 16px;" onclick="syncCloud()">
+              <svg class="ic-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              Sync
+            </button>
+          </div>
+        </div>
+        <div id="registryList"></div>
+      </section>
+
+      <!-- TAB 3: CONFIG -->
+      <section id="tab-config" class="tab">
+        <div id="configLockView" class="card lock-card hidden">
+          <div class="lock-icon-box">
+            <svg class="ic" style="width:28px;height:28px" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h2 style="justify-content:center;margin-bottom:6px;">Config ကို Lock ချထားပါသည်</h2>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 14px;">ပြင်ဆင်ကြည့်ရှုရန် Note / Config Password ရိုက်ထည့်ပါ</p>
+          <div class="pwd-wrap" style="margin-bottom:10px">
+            <input id="configUnlockInput" type="password" placeholder="Password ရိုက်ထည့်ပါ" style="text-align:center">
+            <button class="eye-inline" onclick="toggleInputEye('configUnlockInput', this)" title="ပြ/ဖုံး"></button>
+          </div>
+          <button class="btn" style="margin-top:6px;" onclick="unlockConfig()">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+            Config လော့ခ်ဖွင့်မည်
+          </button>
+        </div>
+
+        <div id="configContentView" class="two-col-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-kicker">Integration</div>
+                <h2>
+                  <svg class="ic" style="color: var(--primary);" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                  Server Config
+                </h2>
+              </div>
+              <button class="btn-sm btn-red" onclick="lockConfigNow()" title="Config Lock ချရန်">
+                <svg class="ic-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Lock
+              </button>
+            </div>
+
+            <label>Mode ရွေးချယ်ရန်</label>
+            <select id="cfgMode" onchange="updateCfgFields()">
+              <option value="local_only">local_only (အင်တာနက်မဲ့ / Local သီးသန့်)</option>
+              <option value="custom_api">custom_api (Cloudflare Worker / Custom API)</option>
+              <option value="supabase">supabase (Supabase Database)</option>
+            </select>
+
+            <div id="customApiFields">
+              <label>Server URL (Cloudflare Worker / Custom API)</label>
+              <input id="cfgUrl" placeholder="https://pct-license-server.pct-owner.workers.dev">
+              <button class="btn-sm btn-gray" style="margin-top:8px" onclick="document.getElementById('cfgMode').value='custom_api';updateCfgFields();document.getElementById('cfgUrl').value='https://pct-license-server.pct-owner.workers.dev';">Use Default Worker URL</button>
+              <label>API Key (X-Owner-Secret)</label>
+              <div class="pwd-wrap">
+                <input id="cfgApiKey" type="password" placeholder="Secret Key ထည့်ပါ">
+                <button class="eye-inline" onclick="toggleInputEye('cfgApiKey', this)" title="ပြ/ဖုံး"></button>
+              </div>
+            </div>
+
+            <div id="supabaseFields" class="hidden">
+              <label>Supabase Project URL</label>
+              <input id="cfgSbUrl" placeholder="https://xxxx.supabase.co">
+              <label>Supabase Anon / Service Role Key</label>
+              <div class="pwd-wrap">
+                <input id="cfgSbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIs...">
+                <button class="eye-inline" onclick="toggleInputEye('cfgSbKey', this)" title="ပြ/ဖုံး"></button>
+              </div>
+            </div>
+
+            <label>Table Name</label>
+            <input id="cfgTable" placeholder="licenses" value="licenses">
+
+            <label>Signing Secret (for .pctlic)</label>
+            <div class="pwd-wrap">
+              <input id="cfgSigningSecret" type="password" placeholder="Signing Secret ထည့်ပါ">
+              <button class="eye-inline" onclick="toggleInputEye('cfgSigningSecret', this)" title="ပြ/ဖုံး"></button>
+            </div>
+
+            <button class="btn" onclick="saveConfig()">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Config သိမ်းမည်
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-kicker">Guide</div>
+                <h2>အသုံးပြုနည်း</h2>
+              </div>
+            </div>
+            <p style="font-size:13px;color:var(--muted);line-height:1.8;margin:0;">
+              • အပေါ်ညာဘက်ထောင့်ရှိ <b>နေ/လ</b> ခလုတ်ဖြင့် Day နှင့် Night Mode ပြောင်းနိုင်ပါသည်။<br>
+              • အပေါ်ညာဘက်ထောင့်ရှိ <b>မျက်လုံး (Eye)</b> ခလုတ်ဖြင့် Gmail နှင့် Key များကို ဖုံး/ဖော် လုပ်နိုင်ပါသည်။<br>
+              • အပေါ်ညာဘက်ထောင့်ရှိ <b>Lock</b> ခလုတ်သည် <b>App တစ်ခုလုံး</b> အတွက် ဖြစ်ပြီး Password အသစ်ပြောင်းလိုပါက Lock မျက်နှာပြင်တွင် ပြောင်းနိုင်ပါသည်။<br>
+              • <b>Note</b> နှင့် <b>Config</b> တို့သည် Password တူညီပြီး Note စာမျက်နှာတွင် Password အသစ် ပြောင်းလဲနိုင်ပါသည်။<br>• <b>iOS / PWA Icon:</b> <code>icon.png</code> (512x512 / 1024x1024) ကို ဤဖိုင်နှင့် တစ်နေရာတည်းထားပြီး <button class="btn-sm btn-gray" onclick="exportCapacitorManifest()">manifest.json ထုတ်ရန်</button> ဖြင့် Capacitor / iOS build တွင် အသုံးပြုနိုင်ပါသည်။
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: NOTE -->
+      <section id="tab-note" class="tab">
+        <div id="noteLockView" class="card lock-card hidden">
+          <div class="lock-icon-box">
+            <svg class="ic" style="width:28px;height:28px" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h2 style="justify-content:center;margin-bottom:6px;">Note ကို Lock ချထားပါသည်</h2>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 14px;">စာသားများ ကြည့်ရှုရန်နှင့် ပြင်ဆင်ရန် Note / Config Password ရိုက်ထည့်ပါ</p>
+          <div class="pwd-wrap" style="margin-bottom:10px">
+            <input id="noteUnlockInput" type="password" placeholder="Note Password ရိုက်ထည့်ပါ" style="text-align:center">
+            <button class="eye-inline" onclick="toggleInputEye('noteUnlockInput', this)" title="ပြ/ဖုံး"></button>
+          </div>
+          <button class="btn" style="margin-top:6px;" onclick="unlockNote()">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+            Note လော့ခ်ဖွင့်မည်
+          </button>
+        </div>
+
+        <div id="noteContentView">
+          <div class="card">
+            <div class="card-header" style="margin-bottom:0;padding-bottom:0;border-bottom:none;">
+              <div>
+                <div class="card-kicker">Vault</div>
+                <h2>
+                  <svg class="ic" style="color: var(--primary);" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                  မှတ်စုများ (Notepad)
+                </h2>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-sm btn-green" onclick="openNewNoteEditor()" title="မှတ်စုအသစ် ထပ်ထည့်ရန်">
+                  <svg class="ic-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  အသစ်
+                </button>
+                <button class="btn-sm btn-gray" onclick="toggleNotePwdPanel()" title="Note/Config Password ပြောင်းရန်">
+                  <svg class="ic-sm" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                </button>
+                <button class="btn-sm btn-red" onclick="lockNoteNow()" title="Note Lock ချရန်">
+                  <svg class="ic-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Lock
+                </button>
+              </div>
+            </div>
+
+            <div id="notePwdPanel" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+              <label style="margin-top:0">Note & Config အတွက် Lock Password အသစ် သတ်မှတ်ရန်</label>
+              <div class="pwd-wrap">
+                <input id="newNotePwdInput" type="password" placeholder="Password အသစ် ရိုက်ထည့်ပါ...">
+                <button class="eye-inline" onclick="toggleInputEye('newNotePwdInput', this)" title="ပြ/ဖုံး"></button>
+                <button class="btn-sm btn-blue" style="flex:0 0 auto;padding:10px 14px" onclick="saveNewNotePwd()">သိမ်း</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="noteEditorCard" class="card hidden">
+            <div class="card-header">
+              <h2 id="noteEditorHeading" style="color:var(--primary)">မှတ်စုအသစ် ရေးရန်</h2>
+              <button class="btn-sm btn-gray" onclick="closeNoteEditor()">ပိတ်ရန်</button>
+            </div>
+            <label>ခေါင်းစဉ်</label>
+            <input id="noteTitleInput" placeholder="မှတ်စု ခေါင်းစဉ် (ဥပမာ - Server Info)...">
+
+            <label>စာသား / အချက်အလက်</label>
+            <textarea id="noteBodyInput" placeholder="လိုအပ်သည့် စာသားများကို ဤနေရာတွင် ရေးသားသိမ်းဆည်းပါ..."></textarea>
+
+            <div class="row" style="margin-top:12px">
+              <button class="btn-sm btn-green" style="padding:11px;flex:2" onclick="saveNote()">
+                <svg class="ic-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                သိမ်းမည်
+              </button>
+              <button class="btn-sm btn-blue" style="padding:11px;flex:1" onclick="copyCurrentNote()">
+                <svg class="ic-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <div id="noteList" class="notes-grid"></div>
+        </div>
+
+        <button id="noteFabBtn" class="fab-add hidden" onclick="openNewNoteEditor()" title="မှတ်စုအသစ် ထပ်တိုးရန်">
+          <svg class="ic" style="width:24px;height:24px" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- APP-WIDE SCREEN LOCK OVERLAY -->
+<div id="lockOverlay">
+  <div class="card lock-card">
+    <div class="lock-icon-box">
+      <svg class="ic" style="width:28px;height:28px" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <h2 style="justify-content:center;margin-bottom:14px;">App Screen Locked</h2>
+    <div class="pwd-wrap" style="margin-bottom:10px">
+      <input id="unlockInput" type="password" placeholder="Password ရိုက်ထည့်ပါ" style="text-align:center">
+      <button class="eye-inline" onclick="toggleInputEye('unlockInput', this)" title="ပြ/ဖုံး"></button>
+    </div>
+    <button class="btn" style="margin-top:6px;" onclick="attemptUnlock()">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+      လော့ခ်ဖွင့်မည်
+    </button>
+
+    <div class="divider"></div>
+    <button class="btn-sm btn-gray" style="width:100%;padding:10px;" onclick="toggleAppPwdPanel()">Screen Lock Password အသစ်ပြောင်းရန်</button>
+    <div id="appPwdPanel" class="hidden" style="margin-top:10px;text-align:left">
+      <label style="margin-top:2px">လက်ရှိ Password</label>
+      <input id="oldAppPwdInput" type="password" placeholder="လက်ရှိ Password">
+      <label>Password အသစ်</label>
+      <div class="pwd-wrap">
+        <input id="newAppPwdInput" type="password" placeholder="Password အသစ်">
+        <button class="eye-inline" onclick="toggleInputEye('newAppPwdInput', this)" title="ပြ/ဖုံး"></button>
+      </div>
+      <button class="btn-sm btn-blue" style="width:100%;margin-top:10px;padding:10px" onclick="saveNewAppPwd()">Password အသစ် သိမ်းမည်</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM NAV (Auto shows < 1024px) -->
+<nav class="mobile-nav">
+  <button data-tab="create" class="active" onclick="switchTab('create')">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+    <span>Key ထုတ်ရန်</span>
+  </button>
+  <button data-tab="list" onclick="switchTab('list')">
+    <svg class="ic" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    <span>စာရင်း</span>
+  </button>
+  <button data-tab="config" onclick="switchTab('config')">
+    <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Config</span>
+  </button>
+  <button data-tab="note" onclick="switchTab('note')">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+    <span>Note</span>
+  </button>
+</nav>
+
+<script>
+const ADD_DEV_PWD = "223747###";
+const DEFAULT_PWD = "223777###";
+
+const SVG_EYE = '<svg class="ic" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const SVG_EYE_OFF = '<svg class="ic" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+const SVG_TRASH = '<svg class="ic-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5 0V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
+const SVG_COPY = '<svg class="ic-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const SVG_PLUS = '<svg class="ic-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+const SVG_PAUSE = '<svg class="ic-sm" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+const SVG_PLAY = '<svg class="ic-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+const SVG_CHEV_DOWN = '<svg class="ic-sm" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>';
+const SVG_CHEV_UP = '<svg class="ic-sm" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>';
+const SVG_DOWNLOAD = '<svg class="ic-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+const SVG_EDIT = '<svg class="ic-sm" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+const SVG_SUN = '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+const SVG_MOON = '<svg class="ic" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+function safeParse(key, fallback) {
+  try {
+    const val = localStorage.getItem(key);
+    return val ? JSON.parse(val) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+let apps = safeParse("pct_apps_v2", []);
+let records = safeParse("pct_records", []);
+let notes = safeParse("pct_notes", []);
+let cfg = safeParse("pct_cfg", {"mode":"local_only","server_url":"","api_key":"","sb_url":"","sb_key":"","table_name":"licenses","signing_secret":"","lock_pwd":"223777###","note_pwd":"223777###","theme":"day","note_locked":false,"config_locked":false});
+if (!Array.isArray(apps)) apps = [];
+if (!Array.isArray(records)) records = [];
+if (!Array.isArray(notes)) notes = [];
+if (!cfg || typeof cfg !== "object") cfg = {"mode":"local_only","theme":"day"};
+
+let masked = false;
+let expanded = new Set();
+let noteUnlockedSession = false;
+let configUnlockedSession = false;
+let editingNoteId = null;
+
+function updateStats() {
+  const tk = document.getElementById("statTotalKeys");
+  const ak = document.getElementById("statActiveKeys");
+  const ta = document.getElementById("statTotalApps");
+  const tn = document.getElementById("statTotalNotes");
+  const ml = document.getElementById("sidebarModeLabel");
+  if (tk) tk.textContent = records.length;
+  if (ak) ak.textContent = records.filter(r => !r.is_suspended).length;
+  if (ta) ta.textContent = apps.length;
+  if (tn) tn.textContent = notes.length;
+  if (ml) ml.textContent = cfg.mode || "local_only";
+}
+
+function toast(msg, bg="#0d9488") {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.background = bg; t.style.display = "block";
+  setTimeout(() => t.style.display = "none", 2400);
+}
+function persist() {
+  try {
+    localStorage.setItem("pct_apps_v2", JSON.stringify(apps));
+    localStorage.setItem("pct_records", JSON.stringify(records));
+    localStorage.setItem("pct_notes", JSON.stringify(notes));
+    localStorage.setItem("pct_cfg", JSON.stringify(cfg));
+  } catch (e) {}
+  updateStats();
+}
+
+function toggleInputEye(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  if (inp.type === "password") {
+    inp.type = "text";
+    btn.innerHTML = SVG_EYE_OFF;
+  } else {
+    inp.type = "password";
+    btn.innerHTML = SVG_EYE;
+  }
+}
+
+function initEyeButtons() {
+  document.querySelectorAll(".eye-inline").forEach(btn => {
+    btn.innerHTML = SVG_EYE;
+  });
+}
+
+function setTheme(mode) {
+  cfg.theme = mode;
+  document.body.classList.toggle("day-mode", mode === "day");
+  const tb = document.getElementById("themeBtn");
+  if (tb) tb.innerHTML = mode === "day" ? SVG_MOON : SVG_SUN;
+  persist();
+}
+function toggleTheme() {
+  setTheme(cfg.theme === "day" ? "night" : "day");
+}
+
+function updateMaskBtn() {
+  const mb = document.getElementById("maskBtn");
+  if (!mb) return;
+  mb.innerHTML = masked ? SVG_EYE_OFF : SVG_EYE;
+  mb.classList.toggle("active-mask", masked);
+}
+function toggleMask() {
+  masked = !masked;
+  updateMaskBtn();
+  const gk = document.getElementById("generatedKey");
+  if (gk && gk.dataset.raw) {
+    gk.value = masked ? "************" + gk.dataset.raw.slice(-6) : gk.dataset.raw;
+  }
+  renderList();
+  toast(masked ? "အချက်အလက်များ ဖုံးထားပါသည်" : "အချက်အလက်များ ပြန်ဖော်ထားပါသည်", "#0284c7");
+}
+
+function updateCfgFields() {
+  const m = document.getElementById("cfgMode").value;
+  document.getElementById("customApiFields").classList.toggle("hidden", m !== "custom_api");
+  document.getElementById("supabaseFields").classList.toggle("hidden", m !== "supabase");
+}
+
+function renderApps() {
+  const sel = document.getElementById("appSelect");
+  if (!apps.length) {
+    sel.innerHTML = `<option value="">-- App အမည် မရှိသေးပါ (အောက်တွင် အသစ်ထည့်ပါ) --</option>`;
+  } else {
+    sel.innerHTML = apps.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("");
+  }
+  updateStats();
+}
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function saveApp() {
+  const v = document.getElementById("newAppInput").value.trim();
+  if (!v) return toast("App အမည် ထည့်ပါ", "#f59e0b");
+  if (!apps.includes(v)) apps.push(v);
+  persist(); renderApps(); document.getElementById("appSelect").value = v;
+  document.getElementById("newAppInput").value = ""; toast("App အမည် သိမ်းပြီးပါပြီ");
+}
+function deleteApp() {
+  const v = document.getElementById("appSelect").value;
+  if (!v) return toast("ဖျက်ရန် App အမည် မရှိပါ", "#f59e0b");
+  if (!confirm(`"${v}" ကို ဖျက်မှာ သေချာပါသလား?`)) return;
+  apps = apps.filter(a => a !== v); persist(); renderApps(); toast("ဖျက်ပြီးပါပြီ", "#dc2626");
+}
+function toggleLT() {
+  const dis = document.getElementById("lifetimeChk").checked;
+  document.getElementById("startDate").disabled = dis;
+  document.getElementById("endDate").disabled = dis;
+}
+function toggleUnlim() {
+  const dis = document.getElementById("unlimChk").checked;
+  document.getElementById("pcCount").disabled = dis;
+  document.getElementById("phoneCount").disabled = dis;
+}
+function gen18() {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let s = ""; for (let i=0;i<18;i++) s += chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+function makeSlots(pc, ph, uid) {
+  let arr = [];
+  for (let i=1;i<=pc;i++) arr.push({idx:arr.length+1, type:"PC", uid: (i===1 && uid)?uid:"", state:(i===1 && uid)?"active":"unused"});
+  for (let i=1;i<=ph;i++) arr.push({idx:arr.length+1, type:"Phone", uid:"", state:"unused"});
+  return arr;
+}
+
+// --- .pctlic Certificate Export ---
+
+function exportCapacitorManifest() {
+  const manifest = {
+    name: "PCT Owner App v3",
+    short_name: "PCT Owner",
+    start_url: "./index.html",
+    display: "standalone",
+    background_color: "#0b1215",
+    theme_color: "#0d9488",
+    icons: [{ src: "icon.png", sizes: "512x512", type: "image/png" }]
+  };
+  const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "manifest.json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+  toast("manifest.json ထုတ်ပြီးပါပြီ", "#0d9488");
+}
+
+function downloadPctlic(rec) {
+  if (!rec) return toast("Cert ထုတ်ရန် Key မရှိသေးပါ", "#f59e0b");
+  const certObj = {
+    format: "pctlic-v1",
+    app_name: rec.app_name,
+    user_gmail: rec.user_gmail,
+    license_key_18: rec.license_key_18,
+    key_start_date: rec.key_start_date || new Date().toISOString().slice(0,10),
+    key_expiry: rec.key_expiry,
+    is_lifetime: !!rec.is_lifetime,
+    pc_limit: rec.pc_limit || 0,
+    phone_limit: rec.phone_limit || 0,
+    unlimited_devices: !!rec.unlimited_devices,
+    grace_hours: rec.grace_hours || 72,
+    is_suspended: !!rec.is_suspended,
+    signing_secret_present: !!(cfg.signing_secret || "").trim(),
+    slots: rec.slots || [],
+    issued_at: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(certObj, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  const safeApp = (rec.app_name || "PCT").replace(/[^a-zA-Z0-9_-]+/g, "_");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${safeApp}_${rec.license_key_18}.pctlic`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+  toast(".pctlic ဖိုင် ထုတ်ပြီးပါပြီ", "#0d9488");
+}
+
+function exportLastPctlic() {
+  const gk = document.getElementById("generatedKey");
+  const k = (gk.dataset.raw || gk.value || "").trim();
+  if (!k) return toast("Key အရင်ထုတ်ပေးပါ", "#f59e0b");
+  const rec = records.find(r => r.license_key_18 === k);
+  downloadPctlic(rec);
+}
+
+function exportPctlicByIdx(idx) {
+  downloadPctlic(records[idx]);
+}
+
+async function generateKey() {
+  const app = document.getElementById("appSelect").value.trim();
+  if (!app) return toast("App အမည် အရင်ထည့်ပြီး ရွေးချယ်ပါ", "#dc2626");
+  const isLT = document.getElementById("lifetimeChk").checked ? 1 : 0;
+  const isUnlim = document.getElementById("unlimChk").checked ? 1 : 0;
+  const pc = isUnlim ? 0 : parseInt(document.getElementById("pcCount").value || 0);
+  const ph = isUnlim ? 0 : parseInt(document.getElementById("phoneCount").value || 0);
+  if (!isUnlim && pc<=0 && ph<=0) return toast("PC/Phone အနည်းဆုံး ၁ လုံး ရွေးပါ", "#dc2626");
+  const sd = isLT ? new Date().toISOString().slice(0,10) : document.getElementById("startDate").value;
+  const ed = isLT ? "Life Time" : document.getElementById("endDate").value;
+  if (!isLT && (!sd || !ed || ed < sd)) return toast("ရက်စွဲ မှန်ကန်စွာ ထည့်ပါ", "#dc2626");
+
+  const key = gen18();
+  const gmail = document.getElementById("userGmail").value.trim().toLowerCase() || "Unassigned User";
+  const uid = document.getElementById("deviceUid").value.trim();
+  const rec = {
+    app_name: app, user_gmail: gmail, license_key_18: key,
+    key_start_date: sd, key_expiry: ed, is_lifetime: isLT,
+    pc_limit: pc, phone_limit: ph, unlimited_devices: isUnlim,
+    is_suspended: 0, grace_hours: parseInt(document.getElementById("graceSelect").value),
+    slots: makeSlots(pc, ph, uid)
+  };
+  records.unshift(rec); persist();
+  const gk = document.getElementById("generatedKey");
+  gk.dataset.raw = key;
+  gk.value = masked ? "************" + key.slice(-6) : key;
+  toast("Key ထုတ်ပြီးပါပြီ: " + key);
+
+  if (cfg.mode === "custom_api" && cfg.server_url) {
+    try {
+      await fetch(cfg.server_url.replace(/\/$/,"") + "/api/owner/create-key", {
+        method: "POST",
+        headers: {"Content-Type":"application/json","X-Owner-Secret":cfg.api_key},
+        body: JSON.stringify({app_name:app.replace(/ /g,"_").toUpperCase(), gmail, key, plan_type:isLT?"lifetime":"fixed_days", max_pc:pc, max_phone:ph, unlimited_devices:isUnlim, start_date:sd, expires_at:isLT?null:ed})
+      });
+    } catch (e) {}
+  } else if (cfg.mode === "supabase" && cfg.sb_url && cfg.sb_key) {
+    try {
+      const tbl = cfg.table_name || "licenses";
+      await fetch(`${cfg.sb_url.replace(/\/$/,"")}/rest/v1/${tbl}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": cfg.sb_key,
+          "Authorization": `Bearer ${cfg.sb_key}`,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+          app_name: app.replace(/ /g,"_").toUpperCase(),
+          gmail, license_key_18: key, key,
+          plan_type: isLT ? "lifetime" : "fixed_days",
+          max_pc: pc, max_phone: ph, unlimited_devices: !!isUnlim,
+          start_date: sd, expires_at: isLT ? null : ed, status: "active"
+        })
+      });
+    } catch (e) {}
+  }
+}
+function copyLastKey() {
+  const g = document.getElementById("userGmail").value.trim();
+  const gk = document.getElementById("generatedKey");
+  const k = (gk.dataset.raw || gk.value || "").trim();
+  if (!k) return;
+  navigator.clipboard.writeText(`Gmail: ${g}\nKey: ${k}`);
+  toast("Copy ကူးပြီးပါပြီ", "#0284c7");
+}
+function remText(r) {
+  if (r.is_suspended) return "ခေတ္တရပ်ဆိုင်းထားသည်";
+  if (r.is_lifetime || r.key_expiry === "Life Time") return "Life Time";
+  const d = Math.ceil((new Date(r.key_expiry) - new Date().setHours(0,0,0,0)) / 86400000);
+  return d < 0 ? `${r.key_expiry} (ကုန်ဆုံး)` : `${r.key_expiry} (${d} ရက်ကျန်)`;
+}
+
+function renderList() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const wrap = document.getElementById("registryList");
+  const filtered = records.map((r, idx) => ({ r, idx })).filter(({ r }) =>
+    !q || r.license_key_18.toLowerCase().includes(q) || r.user_gmail.toLowerCase().includes(q) || r.app_name.toLowerCase().includes(q)
+  );
+
+  if (!filtered.length) {
+    wrap.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);padding:32px 16px;font-size:13.5px;">ပြသရန် License စာရင်း မရှိသေးပါ။</div>`;
+    updateStats();
+    return;
+  }
+
+  let tableRows = "";
+  let mobileCards = "";
+
+  filtered.forEach(({ r, idx }) => {
+    const g = masked ? "******@gmail.com" : r.user_gmail;
+    const k = masked ? "************" + r.license_key_18.slice(-6) : r.license_key_18;
+    const active = (r.slots||[]).filter(s=>s.state==="active").length;
+    const unused = (r.slots||[]).filter(s=>s.state==="unused").length;
+    const paused = (r.slots||[]).filter(s=>s.state==="paused").length;
+    const usage = r.unlimited_devices ? "Unlimited" : `သုံး: ${active} | လွတ်: ${unused} | ရပ်: ${paused}`;
+    const isExp = expanded.has(r.license_key_18);
+    const slotsHtml = isExp ? (r.slots||[]).map((s, si) => `
+      <div class="slot-box s-${s.state}">
+        <span>#${s.idx} ${s.type} (${s.state}) • ${s.uid || "မချိတ်ရသေး"}</span>
+        <button class="btn-sm btn-gray" onclick="toggleSlot(${idx},${si})">${s.state==="active"?"ရပ်ရန်":"ဖွင့်ရန်"}</button>
+      </div>`).join("") : "";
+
+    tableRows += `
+      <tr>
+        <td>
+          <div style="font-weight:700;color:var(--primary);">${escapeHtml(r.app_name)}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">${escapeHtml(g)}</div>
+        </td>
+        <td>
+          <div class="font-mono tabular-nums" style="font-weight:700;font-size:12.5px;">${escapeHtml(k)}</div>
+        </td>
+        <td>
+          <span class="badge ${r.is_suspended?'b-paused':'b-active'}">${r.is_suspended?'ရပ်ဆိုင်းထား':'အသုံးပြုနေ'}</span>
+        </td>
+        <td style="font-size:12px;">
+          <div style="font-weight:600;">${remText(r)}</div>
+          <div class="tabular-nums" style="color:var(--muted);margin-top:2px;">${usage}</div>
+        </td>
+        <td style="text-align:right;">
+          <div style="display:inline-flex;gap:6px;">
+            <button class="btn-sm btn-blue" onclick="copyRecord('${escapeHtml(r.user_gmail)}','${r.license_key_18}')" title="Copy">${SVG_COPY}</button>
+            <button class="btn-sm btn-green" onclick="exportPctlicByIdx(${idx})" title=".pctlic Cert ထုတ်ရန်">${SVG_DOWNLOAD} Cert</button>
+            <button class="btn-sm btn-warn" onclick="toggleSusp(${idx})" title="ရပ်/ဖွင့်">${r.is_suspended?SVG_PLAY:SVG_PAUSE}</button>
+            <button class="btn-sm btn-gray" onclick="addDevice(${idx})" title="စက်ထပ်တိုး">${SVG_PLUS}</button>
+            <button class="btn-sm btn-gray" onclick="toggleExp('${r.license_key_18}')" title="အသေးစိတ်">${isExp?SVG_CHEV_UP:SVG_CHEV_DOWN}</button>
+            <button class="btn-sm btn-red" onclick="delRec(${idx})" title="ဖျက်ရန်">${SVG_TRASH}</button>
+          </div>
+        </td>
+      </tr>
+      ${isExp ? `<tr><td colspan="5" style="background:var(--input-bg);padding:10px 16px;">${slotsHtml}</td></tr>` : ""}
+    `;
+
+    mobileCards += `
+      <div class="card" style="padding:14px;">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <b style="color:var(--primary);font-size:14px;">${escapeHtml(r.app_name)}</b>
+          <span class="badge ${r.is_suspended?'b-paused':'b-active'}" style="flex:0">${r.is_suspended?'ရပ်ဆိုင်းထား':'အသုံးပြုနေ'}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">Gmail: ${escapeHtml(g)}</div>
+        <div class="font-mono tabular-nums" style="font-size:14px;font-weight:700;margin:5px 0">${escapeHtml(k)}</div>
+        <div class="tabular-nums" style="font-size:11.5px;color:var(--muted)">သက်တမ်း: ${remText(r)} • ${usage}</div>
+        <div class="row" style="margin-top:10px;gap:5px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line);">
+          <button class="btn-sm btn-blue" onclick="copyRecord('${escapeHtml(r.user_gmail)}','${r.license_key_18}')" title="Copy">${SVG_COPY}</button>
+          <button class="btn-sm btn-green" style="flex:1.5" onclick="exportPctlicByIdx(${idx})" title=".pctlic Cert ထုတ်ရန်">${SVG_DOWNLOAD} Cert</button>
+          <button class="btn-sm btn-warn" onclick="toggleSusp(${idx})" title="ရပ်/ဖွင့်">${r.is_suspended?SVG_PLAY:SVG_PAUSE}</button>
+          <button class="btn-sm btn-gray" onclick="addDevice(${idx})" title="စက်ထပ်တိုး">${SVG_PLUS}</button>
+          <button class="btn-sm btn-gray" onclick="toggleExp('${r.license_key_18}')" title="အသေးစိတ်">${isExp?SVG_CHEV_UP:SVG_CHEV_DOWN}</button>
+          <button class="btn-sm btn-red" onclick="delRec(${idx})" title="ဖျက်ရန်">${SVG_TRASH}</button>
+        </div>
+        ${slotsHtml}
+      </div>
+    `;
+  });
+
+  wrap.innerHTML = `
+    <div class="desktop-table-wrap card" style="padding:0;overflow:hidden;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>App / User</th>
+            <th>License Key</th>
+            <th>Status</th>
+            <th>Validity & Slots</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>
+    <div class="mobile-cards-wrap">${mobileCards}</div>
+  `;
+  updateStats();
+}
+
+function copyRecord(gmail, key) {
+  navigator.clipboard.writeText(`Gmail: ${gmail}\nKey: ${key}`);
+  toast("Copy ကူးပြီးပါပြီ", "#0284c7");
+}
+function toggleSusp(i) { records[i].is_suspended = records[i].is_suspended ? 0 : 1; persist(); renderList(); }
+function toggleExp(k) { expanded.has(k) ? expanded.delete(k) : expanded.add(k); renderList(); }
+function toggleSlot(i, si) {
+  const s = records[i].slots[si];
+  s.state = s.state === "active" ? "paused" : "active";
+  persist(); renderList();
+}
+function addDevice(i) {
+  const p = prompt("ထပ်တိုးစက် ထည့်ရန် Password ရိုက်ထည့်ပါ:");
+  if (p !== ADD_DEV_PWD) return toast("Password မှားနေပါသည်", "#dc2626");
+  const pc = parseInt(prompt("ထပ်တိုးမည့် PC အရေအတွက်:", "0") || 0);
+  const ph = parseInt(prompt("ထပ်တိုးမည့် Phone အရေအတွက်:", "0") || 0);
+  records[i].pc_limit += pc; records[i].phone_limit += ph;
+  for (let x=0;x<pc;x++) records[i].slots.push({idx:records[i].slots.length+1,type:"PC",uid:"",state:"unused"});
+  for (let x=0;x<ph;x++) records[i].slots.push({idx:records[i].slots.length+1,type:"Phone",uid:"",state:"unused"});
+  persist(); renderList(); toast("ထပ်တိုးစက် ထည့်ပြီးပါပြီ");
+}
+function delRec(i) {
+  const p = prompt("ဖျက်ရန် Password ရိုက်ထည့်ပါ:");
+  if (p !== (cfg.lock_pwd || DEFAULT_PWD)) return toast("Password မှားနေပါသည်", "#dc2626");
+  records.splice(i,1); persist(); renderList(); toast("ဖျက်ပြီးပါပြီ", "#dc2626");
+}
+
+function saveConfig() {
+  cfg.mode = document.getElementById("cfgMode").value;
+  cfg.server_url = document.getElementById("cfgUrl").value.trim().replace(/\/$/,"");
+  cfg.api_key = document.getElementById("cfgApiKey").value.trim();
+  cfg.sb_url = document.getElementById("cfgSbUrl").value.trim().replace(/\/$/,"");
+  cfg.sb_key = document.getElementById("cfgSbKey").value.trim();
+  cfg.table_name = document.getElementById("cfgTable").value.trim() || "licenses";
+  cfg.signing_secret = document.getElementById("cfgSigningSecret").value.trim();
+  persist(); toast("Config သိမ်းဆည်းပြီးပါပြီ");
+}
+async function syncCloud() {
+  if (cfg.mode === "local_only") return toast("Config တွင် Custom API သို့မဟုတ် Supabase ရွေးပါ", "#f59e0b");
+  toast("Cloud မှ ဆွဲယူနေပါသည်...", "#0284c7");
+  try {
+    let items = [];
+    if (cfg.mode === "custom_api") {
+      if (!cfg.server_url) return toast("Config တွင် Worker URL ထည့်ပါ", "#f59e0b");
+      const res = await fetch(cfg.server_url + "/api/owner/licenses", {headers:{"X-Owner-Secret":cfg.api_key}});
+      const data = await res.json();
+      items = data.licenses || [];
+    } else if (cfg.mode === "supabase") {
+      if (!cfg.sb_url || !cfg.sb_key) return toast("Config တွင် Supabase URL နှင့် Key ထည့်ပါ", "#f59e0b");
+      const tbl = cfg.table_name || "licenses";
+      const res = await fetch(`${cfg.sb_url}/rest/v1/${tbl}?select=*`, {
+        headers: {"apikey": cfg.sb_key, "Authorization": `Bearer ${cfg.sb_key}`}
+      });
+      items = await res.json();
+      if (!Array.isArray(items)) items = [];
+    }
+    let cnt = 0;
+    items.forEach(it => {
+      const k = (it.key || it.license_key_18 || "").toUpperCase();
+      if (!k) return;
+      const ex = records.find(r => r.license_key_18 === k);
+      const isLT = (it.plan_type === "lifetime" || !it.expires_at) ? 1 : 0;
+      if (ex) {
+        ex.is_suspended = it.status === "suspended" ? 1 : 0;
+        ex.key_expiry = isLT ? "Life Time" : it.expires_at;
+      } else {
+        records.unshift({
+          app_name: (it.app_name || "PCT APP").replace(/_/g," "),
+          user_gmail: it.gmail || "", license_key_18: k,
+          key_expiry: isLT ? "Life Time" : it.expires_at, is_lifetime: isLT,
+          pc_limit: it.max_pc || 0, phone_limit: it.max_phone || 0,
+          unlimited_devices: it.unlimited_devices ? 1 : 0,
+          is_suspended: it.status === "suspended" ? 1 : 0,
+          slots: makeSlots(it.max_pc || 0, it.max_phone || 0, "")
+        });
+      }
+      cnt++;
+    });
+    persist(); renderList(); toast(`စာရင်း ${cnt} ခု Sync လုပ်ပြီးပါပြီ`);
+  } catch (e) { toast("Sync Error: " + e.message, "#dc2626"); }
+}
+
+// --- CONFIG LOCK ---
+function checkConfigLockView() {
+  const locked = !!cfg.config_locked && !configUnlockedSession;
+  document.getElementById("configLockView").classList.toggle("hidden", !locked);
+  document.getElementById("configContentView").classList.toggle("hidden", locked);
+}
+function lockConfigNow() {
+  cfg.config_locked = true;
+  configUnlockedSession = false;
+  persist();
+  checkConfigLockView();
+  toast("Config ကို Lock ချပြီးပါပြီ", "#f59e0b");
+}
+function unlockConfig() {
+  const val = document.getElementById("configUnlockInput").value;
+  if (val === (cfg.note_pwd || DEFAULT_PWD)) {
+    configUnlockedSession = true;
+    document.getElementById("configUnlockInput").value = "";
+    checkConfigLockView();
+    toast("Config လော့ခ်ဖွင့်ပြီးပါပြီ");
+  } else {
+    toast("Password မှားနေပါသည်", "#dc2626");
+  }
+}
+
+// --- NOTES ---
+function checkNoteLockView() {
+  const locked = !!cfg.note_locked && !noteUnlockedSession;
+  document.getElementById("noteLockView").classList.toggle("hidden", !locked);
+  document.getElementById("noteContentView").classList.toggle("hidden", locked);
+  const noteTabActive = document.getElementById("tab-note").classList.contains("active");
+  document.getElementById("noteFabBtn").classList.toggle("hidden", locked || !noteTabActive);
+}
+function lockNoteNow() {
+  cfg.note_locked = true;
+  noteUnlockedSession = false;
+  persist();
+  checkNoteLockView();
+  toast("Note ကို Lock ချပြီးပါပြီ", "#f59e0b");
+}
+function unlockNote() {
+  const val = document.getElementById("noteUnlockInput").value;
+  if (val === (cfg.note_pwd || DEFAULT_PWD)) {
+    noteUnlockedSession = true;
+    document.getElementById("noteUnlockInput").value = "";
+    checkNoteLockView();
+    toast("Note လော့ခ်ဖွင့်ပြီးပါပြီ");
+  } else {
+    toast("Note Password မှားနေပါသည်", "#dc2626");
+  }
+}
+function toggleNotePwdPanel() {
+  document.getElementById("notePwdPanel").classList.toggle("hidden");
+}
+function saveNewNotePwd() {
+  const p = document.getElementById("newNotePwdInput").value.trim();
+  if (!p) return toast("Password အသစ် ရိုက်ထည့်ပါ", "#f59e0b");
+  cfg.note_pwd = p;
+  persist();
+  document.getElementById("newNotePwdInput").value = "";
+  document.getElementById("notePwdPanel").classList.add("hidden");
+  toast("Note & Config Password အသစ် သိမ်းပြီးပါပြီ");
+}
+function openNewNoteEditor() {
+  editingNoteId = null;
+  document.getElementById("noteEditorHeading").textContent = "မှတ်စုအသစ် ရေးရန်";
+  document.getElementById("noteTitleInput").value = "";
+  document.getElementById("noteBodyInput").value = "";
+  document.getElementById("noteEditorCard").classList.remove("hidden");
+  document.getElementById("noteTitleInput").focus();
+}
+function editNoteById(id) {
+  const n = notes.find(x => x.id === id);
+  if (!n) return;
+  editingNoteId = id;
+  document.getElementById("noteEditorHeading").textContent = "မှတ်စု ပြင်ဆင်ရန်";
+  document.getElementById("noteTitleInput").value = n.title;
+  document.getElementById("noteBodyInput").value = n.body;
+  document.getElementById("noteEditorCard").classList.remove("hidden");
+  document.getElementById("noteBodyInput").focus();
+}
+function closeNoteEditor() {
+  editingNoteId = null;
+  document.getElementById("noteEditorCard").classList.add("hidden");
+}
+function saveNote() {
+  const title = document.getElementById("noteTitleInput").value.trim() || "ခေါင်းစဉ်မဲ့ မှတ်စု";
+  const body = document.getElementById("noteBodyInput").value.trim();
+  if (!body) return toast("စာသား အရင်ထည့်ပါ", "#f59e0b");
+  if (editingNoteId !== null) {
+    const n = notes.find(x => x.id === editingNoteId);
+    if (n) {
+      n.title = title;
+      n.body = body;
+      n.date = new Date().toLocaleString() + " (ပြင်ဆင်ပြီး)";
+    }
+    toast("မှတ်စု ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ");
+  } else {
+    notes.unshift({
+      id: Date.now(),
+      title, body,
+      date: new Date().toLocaleString()
+    });
+    toast("မှတ်စုအသစ် သိမ်းပြီးပါပြီ");
+  }
+  persist();
+  closeNoteEditor();
+  renderNotes();
+}
+function copyCurrentNote() {
+  const t = document.getElementById("noteTitleInput").value.trim();
+  const b = document.getElementById("noteBodyInput").value.trim();
+  if (!t && !b) return toast("Copy ကူးရန် စာသားမရှိပါ", "#f59e0b");
+  navigator.clipboard.writeText(t ? `${t}\n${b}` : b);
+  toast("Copy ကူးပြီးပါပြီ", "#0284c7");
+}
+function copyNoteById(id) {
+  const n = notes.find(x => x.id === id);
+  if (!n) return;
+  navigator.clipboard.writeText(`${n.title}\n${n.body}`);
+  toast("Copy ကူးပြီးပါပြီ", "#0284c7");
+}
+function deleteNoteById(id) {
+  if (!confirm("ဒီမှတ်စုကို ဖျက်မှာ သေချာပါသလား?")) return;
+  notes = notes.filter(x => x.id !== id);
+  persist();
+  renderNotes();
+  toast("မှတ်စု ဖျက်ပြီးပါပြီ", "#dc2626");
+}
+function renderNotes() {
+  const wrap = document.getElementById("noteList");
+  if (!notes.length) {
+    wrap.innerHTML = `<div class="card" style="grid-column:1 / -1;text-align:center;color:var(--muted);padding:32px 16px;font-size:13.5px;">သိမ်းထားသော မှတ်စု မရှိသေးပါ။ ညာဘက်အောက်ခြေရှိ <b>+</b> ခလုတ်ကို နှိပ်၍ မှတ်စုအသစ် ထည့်နိုင်ပါသည်။</div>`;
+    updateStats();
+    return;
+  }
+  wrap.innerHTML = notes.map(n => `
+    <div class="note-item">
+      <div>
+        <div class="note-title">${escapeHtml(n.title)}</div>
+        <div class="note-body">${escapeHtml(n.body)}</div>
+      </div>
+      <div>
+        <div class="note-meta">${escapeHtml(n.date)}</div>
+        <div class="row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);">
+          <button class="btn-sm btn-blue" onclick="copyNoteById(${n.id})">${SVG_COPY} Copy</button>
+          <button class="btn-sm btn-gray" onclick="editNoteById(${n.id})">${SVG_EDIT} ပြင်</button>
+          <button class="btn-sm btn-red" onclick="deleteNoteById(${n.id})">${SVG_TRASH} ဖျက်</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+  updateStats();
+}
+
+// --- APP-WIDE SCREEN LOCK ---
+function openLock() { document.getElementById("lockOverlay").style.display = "flex"; }
+function attemptUnlock() {
+  if (document.getElementById("unlockInput").value === (cfg.lock_pwd || DEFAULT_PWD)) {
+    document.getElementById("lockOverlay").style.display = "none";
+    document.getElementById("unlockInput").value = "";
+  } else toast("Password မှားနေပါသည်", "#dc2626");
+}
+function toggleAppPwdPanel() {
+  document.getElementById("appPwdPanel").classList.toggle("hidden");
+}
+function saveNewAppPwd() {
+  const oldP = document.getElementById("oldAppPwdInput").value;
+  const newP = document.getElementById("newAppPwdInput").value.trim();
+  if (oldP !== (cfg.lock_pwd || DEFAULT_PWD)) return toast("လက်ရှိ Password မှားနေပါသည်", "#dc2626");
+  if (!newP) return toast("Password အသစ် ရိုက်ထည့်ပါ", "#f59e0b");
+  cfg.lock_pwd = newP;
+  persist();
+  document.getElementById("oldAppPwdInput").value = "";
+  document.getElementById("newAppPwdInput").value = "";
+  document.getElementById("appPwdPanel").classList.add("hidden");
+  toast("App Screen Lock Password အသစ် သိမ်းပြီးပါပြီ");
+}
+
+const TAB_TITLES = {
+  create: "Key ထုတ်လုပ်ရန်",
+  list: "License စာရင်း",
+  config: "Server Config",
+  note: "မှတ်စုများ (Notepad)"
+};
+
+function switchTab(id) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("tab-" + id).classList.add("active");
+  document.querySelectorAll("[data-tab]").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("data-tab") === id);
+  });
+  const titleEl = document.getElementById("headerPageTitle");
+  if (titleEl && TAB_TITLES[id]) titleEl.textContent = TAB_TITLES[id];
+  if (id === "list") renderList();
+  if (id === "config") checkConfigLockView();
+  checkNoteLockView();
+  if (id === "note") renderNotes();
+}
+
+document.getElementById("startDate").value = new Date().toISOString().slice(0,10);
+document.getElementById("cfgMode").value = cfg.mode || "local_only";
+document.getElementById("cfgUrl").value = cfg.server_url || "";
+document.getElementById("cfgApiKey").value = cfg.api_key || "";
+document.getElementById("cfgSbUrl").value = cfg.sb_url || "";
+document.getElementById("cfgSbKey").value = cfg.sb_key || "";
+document.getElementById("cfgTable").value = cfg.table_name || cfg.sb_table || "licenses";
+document.getElementById("cfgSigningSecret").value = cfg.signing_secret || "";
+
+initEyeButtons();
+updateCfgFields();
+updateMaskBtn();
+setTheme(cfg.theme || "day");
+renderApps();
+renderList();
+renderNotes();
+checkConfigLockView();
+checkNoteLockView();
+updateStats();
+</script>
+</body>
+</html>
